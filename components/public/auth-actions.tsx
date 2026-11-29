@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import { toast } from "react-toastify";
 import { useLanguage } from "@/components/providers/language-provider";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase-browser";
 
@@ -48,12 +49,16 @@ export function AuthActions({ variant = "default" }: AuthActionsProps) {
     }
 
     const supabaseBrowser = getSupabaseBrowserClient();
-    await supabaseBrowser.auth.signInWithOAuth({
+    const { error } = await supabaseBrowser.auth.signInWithOAuth({
       provider: "discord",
       options: {
         redirectTo: typeof window === "undefined" ? undefined : `${window.location.origin}/dashboard`,
       },
     });
+
+    if (error) {
+      toast.error(error.message);
+    }
   };
 
   if (variant === "banner") {

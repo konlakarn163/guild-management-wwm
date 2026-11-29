@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import { toast } from "react-toastify";
 import { LanguageToggle } from "@/components/public/language-toggle";
 import { useLanguage } from "@/components/providers/language-provider";
 import { apiFetch } from "@/lib/api";
@@ -156,12 +157,16 @@ export function CornerWidget({ inverted = false, showLanguage = true, hideOnScro
   const onLogin = async () => {
     if (!supabaseReady) return;
     const supabase = getSupabaseBrowserClient();
-    await supabase.auth.signInWithOAuth({
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: "discord",
       options: {
         redirectTo: typeof window !== "undefined" ? `${window.location.origin}/dashboard` : undefined,
       },
     });
+
+    if (error) {
+      toast.error(error.message);
+    }
   };
 
   const onLogout = async () => {
