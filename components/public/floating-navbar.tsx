@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import { toast } from "react-toastify";
 import { ClimbingCat } from "@/components/public/climbing-cat";
 import { LanguageToggle } from "@/components/public/language-toggle";
 import { useLanguage } from "@/components/providers/language-provider";
@@ -202,7 +203,7 @@ export function FloatingNavbar({ guildInfo, menuLinksToHome = false }: FloatingN
     });
 
     if (error) {
-      console.error("Error logging in:", error.message);
+      toast.error(error.message);
     }
   };
 

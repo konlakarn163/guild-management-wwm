@@ -15,7 +15,8 @@ interface AuthGuardProps {
 
 export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
   const router = useRouter();
-  const [state, setState] = useState<"loading" | "allowed" | "forbidden">("loading");
+  const [state, setState] = useState<"loading" | "allowed" | "forbidden" | "auth-error">("loading");
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
@@ -71,6 +72,21 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
     };
 
     const checkAuth = async () => {
+      const queryParams = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.slice(1));
+      const callbackError =
+        queryParams.get("error_description") ??
+        queryParams.get("error") ??
+        hashParams.get("error_description") ??
+        hashParams.get("error");
+
+      if (callbackError) {
+        didResolve = true;
+        setAuthError(callbackError);
+        setState("auth-error");
+        return;
+      }
+
       const user = await getSessionUser();
       if (!isActive || didResolve) {
         return;
@@ -92,7 +108,7 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
         return;
       }
 
-      // After OAuth redirect, Supabase may need a short moment to exchange code for session.
+      // OAuth callback processing can take longer on slower connections or first-time sign-ins.
       window.setTimeout(async () => {
         if (!isActive || didResolve) {
           return;
@@ -110,7 +126,7 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
 
         didResolve = true;
         router.replace("/");
-      }, 900);
+      }, 10_000);
     };
 
     const {
@@ -144,6 +160,18 @@ export function AuthGuard({ children, allowedRoles }: AuthGuardProps) {
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-4 py-8 text-center text-slate-300">
         <CatFace className="h-14 w-14 motion-safe:animate-[cat-wiggle_2.4s_ease-in-out_infinite]" />
         <p className="text-sm font-semibold text-amber-100/80">Checking permissions… เหมียว</p>
+      </div>
+    );
+  }
+
+  if (state === "auth-error") {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-4 py-8 text-center text-slate-300">
+        <p className="text-sm font-semibold text-rose-300">Discord sign-in failed</p>
+        <p className="max-w-xl break-words text-sm">{authError}</p>
+        <a href="/" className="text-sm font-semibold text-amber-200 underline">
+          Back to homepage
+        </a>
       </div>
     );
   }
