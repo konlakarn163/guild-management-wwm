@@ -92,7 +92,7 @@ export function MapStrategyBoard() {
           <button
             type="button"
             onClick={exportPng}
-            className="inline-flex items-center gap-1 rounded-2xl bg-[#f5c548] px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+            className="inline-flex items-center gap-1 rounded-2xl chrome px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-300"
           >
             <Download size={16} /> Export PNG
           </button>

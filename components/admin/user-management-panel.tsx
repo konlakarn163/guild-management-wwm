@@ -257,7 +257,7 @@ export function UserManagementPanel() {
         <button
           type="button"
           onClick={() => void loadUsers(search, status, role, build)}
-          className="rounded-xl bg-[#f5c548] px-4 py-2 text-sm font-semibold text-slate-950"
+          className="rounded-xl chrome px-4 py-2 text-sm font-semibold text-slate-950"
         >
           Run Search
         </button>

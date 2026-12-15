@@ -27,13 +27,13 @@ export function SiteFooter() {
   }, []);
 
   if (!mounted) {
-    return <footer className="border-t border-white/6 bg-[#010307] min-h-[150px]" />;
+    return <footer className="border-t border-white/6 bg-[#050505] min-h-[150px]" />;
   }
 
   const t = copy[language];
 
   return (
-    <footer className="border-t border-white/6 bg-[#010307]">
+    <footer className="border-t border-white/6 bg-[#050505]">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-12 md:px-8 md:py-16">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xs">

@@ -201,7 +201,7 @@ export function GuildSettingsForm() {
       <button
         type="button"
         onClick={() => void onSubmit()}
-        className="mt-3 rounded-xl bg-[#f5c548] px-4 py-2 text-sm font-semibold text-slate-950"
+        className="mt-3 rounded-xl chrome px-4 py-2 text-sm font-semibold text-slate-950"
       >
         Save Guild Info
       </button>

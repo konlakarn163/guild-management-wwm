@@ -175,7 +175,7 @@ export function CornerWidget({ inverted = false, showLanguage = true, hideOnScro
   };
 
   const buttonBorder = inverted ? "border-white/20 bg-black/30 backdrop-blur hover:bg-black/45" : "border-slate-700 bg-slate-900 hover:bg-slate-800";
-  const menuBorder = inverted ? "border-white/20 bg-[#040a13]/95 backdrop-blur" : "border-slate-800 bg-[#040a13]";
+  const menuBorder = inverted ? "border-white/20 bg-[#0c0c0d]/95 backdrop-blur" : "border-slate-800 bg-[#0c0c0d]";
   const loginBtn = inverted
     ? "border-white/25 bg-black/35 hover:bg-black/50 text-white"
     : "bg-slate-950 hover:bg-slate-800 text-white";

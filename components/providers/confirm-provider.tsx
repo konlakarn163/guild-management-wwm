@@ -61,7 +61,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             aria-modal="true"
             aria-labelledby="confirm-title"
             aria-describedby="confirm-message"
-            className="w-full max-w-md rounded-2xl border border-amber-100/10 bg-[#040a13] p-6 text-slate-100 shadow-[0_30px_80px_rgba(0,0,0,0.65)]"
+            className="w-full max-w-md rounded-2xl border border-amber-100/10 bg-[#0c0c0d] p-6 text-slate-100 shadow-[0_30px_80px_rgba(0,0,0,0.65)]"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start gap-4">
