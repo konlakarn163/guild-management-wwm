@@ -24,7 +24,7 @@ function PopoverContent({ className, align = "center", sideOffset = 6, ...props 
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-60 rounded-md border border-slate-700/80 bg-[#0a1320] p-3 text-slate-100 shadow-md outline-none",
+          "z-50 w-60 rounded-2xl border border-white/10 bg-[#141415]/95 backdrop-blur-xl p-3 text-slate-100 shadow-md outline-none",
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           className,
         )}

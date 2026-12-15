@@ -324,7 +324,7 @@ export function WarRegistration({ canManageAll = false }: WarRegistrationProps) 
           <Skeleton className="h-9 w-full rounded-lg" />
         </div>
       ) : openWindows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-amber-200/15 px-4 py-6 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-white/10 bg-black/20 px-4 py-8 text-center">
           <SleepingCat className="h-10 w-16 text-[#f28b3c]" />
           <p className="text-sm text-slate-400">ยังไม่เปิดลงทะเบียน รอแอดมินเปิดรอบก่อนนะ</p>
         </div>
@@ -333,7 +333,7 @@ export function WarRegistration({ canManageAll = false }: WarRegistrationProps) 
           <div
             role="tablist"
             aria-label="วันวอ"
-            className="grid gap-1 rounded-lg border border-slate-700/70 bg-slate-900/70 p-1 sm:max-w-sm"
+            className="grid gap-1 rounded-full border border-white/10 bg-black/40 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] sm:max-w-sm"
             style={{ gridTemplateColumns: `repeat(${openWindows.length}, minmax(0, 1fr))` }}
           >
             {openWindows.map((window) => {
@@ -347,14 +347,14 @@ export function WarRegistration({ canManageAll = false }: WarRegistrationProps) 
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setSelectedDayId(window.day_id)}
-                  className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition ${
-                    isSelected ? "bg-[#f5c548] text-slate-950" : "text-slate-400 hover:text-slate-100"
+                  className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full text-sm font-semibold tracking-wide transition ${
+                    isSelected ? "chrome text-slate-950" : "text-slate-400 hover:text-slate-100"
                   }`}
                 >
                   {formatDayTab(window.day_id)}
                   {isRegistered ? (
                     <PawPrint
-                      className={`h-3.5 w-3.5 ${isSelected ? "text-slate-900" : "text-[#f28b3c]"}`}
+                      className={`h-3.5 w-3.5 ${isSelected ? "text-slate-900" : "text-amber-100"}`}
                       aria-label="Registered"
                     />
                   ) : null}
@@ -365,19 +365,19 @@ export function WarRegistration({ canManageAll = false }: WarRegistrationProps) 
 
           <div className="flex flex-col gap-3 md:flex-row md:items-stretch">
           <div
-            className={`flex-1 rounded-xl border p-4 ${
+            className={`flex-1 rounded-xl border p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
               isRegisteredForSelectedDay
-                ? "border-amber-300/30 bg-amber-400/[0.06]"
-                : "border-slate-700/70 bg-slate-900/40"
+                ? "border-white/20 bg-white/[0.06]"
+                : "border-white/[0.07] bg-black/30"
             }`}
           >
-            <p className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-              <PawPrint className={`h-4 w-4 ${isRegisteredForSelectedDay ? "text-[#f28b3c]" : "text-slate-600"}`} />
+            <p className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+              <PawPrint className={`h-4 w-4 ${isRegisteredForSelectedDay ? "text-amber-100" : "text-slate-600"}`} />
               {isRegisteredForSelectedDay ? "ลงทะเบียนแล้ว" : "ยังไม่ได้ลงทะเบียน"}
             </p>
             {myAvailability ? (
               <div className="mt-3 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-lg font-semibold text-amber-100">
+                <span className="inline-flex items-center gap-2 text-2xl font-semibold tabular-nums text-white">
                   <Clock className="h-4 w-4 text-amber-300" />
                   {formatTimeRange(myAvailability.from, myAvailability.until)}
                 </span>
@@ -401,7 +401,7 @@ export function WarRegistration({ canManageAll = false }: WarRegistrationProps) 
               variant="outline"
               onClick={() => void onCancel()}
               disabled={isSubmitting || !selectedDayId}
-              className="w-full rounded-lg border-rose-500/40 text-rose-200 hover:bg-rose-500/10 md:h-auto md:w-56"
+              className="w-full text-rose-300 hover:border-rose-400/30 hover:bg-rose-500/10 hover:text-rose-200 md:w-auto md:self-center"
             >
               ยกเลิกการลงทะเบียน
             </Button>
@@ -481,7 +481,7 @@ export function WarRegistration({ canManageAll = false }: WarRegistrationProps) 
       {dialogMode
         ? createPortal(
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
               onMouseDown={(event) => {
                 if (event.target === event.currentTarget && !isSubmitting) setDialogMode(null);
               }}
@@ -490,7 +490,7 @@ export function WarRegistration({ canManageAll = false }: WarRegistrationProps) 
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="war-availability-title"
-                className="w-full max-w-md rounded-md border border-amber-300/20 bg-[#07101c] p-5 shadow-2xl"
+                className="glass-panel w-full max-w-md rounded-[1.25rem] border border-white/10 p-6"
               >
                 <div className="flex items-start gap-3">
                   <Clock className="mt-0.5 shrink-0 text-amber-300" size={20} aria-hidden="true" />

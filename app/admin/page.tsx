@@ -17,9 +17,9 @@ export default async function AdminPage() {
       <FloatingNavbar guildInfo={guildInfo} menuLinksToHome />
       <CornerWidget showLanguage={false} hideOnScroll />
       <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 md:px-8 md:py-10">
-        <header className="relative mt-16 rounded-2xl border border-amber-100/10 bg-[#040a13]/90 px-6 py-6 shadow-[0_20px_60px_rgba(0,0,0,0.65)] md:px-8 md:py-8">
+        <header className="relative mt-16 rounded-2xl border border-amber-100/10 glass-panel px-6 py-6 md:px-8 md:py-8">
           <PeekingCat className="absolute -top-[4.4rem] right-[18%] w-28" />
-          <span className="absolute -top-12 right-[calc(18%+7.5rem)] hidden rounded-2xl rounded-br-sm border border-amber-300/30 bg-[#0a1320] px-3 py-1 text-sm font-semibold text-amber-100 motion-safe:animate-[cat-wiggle_2.4s_ease-in-out_infinite] sm:block">
+          <span className="absolute -top-12 right-[calc(18%+7.5rem)] hidden rounded-2xl rounded-br-sm border border-amber-300/30 bg-[#141415] px-3 py-1 text-sm font-semibold text-amber-100 motion-safe:animate-[cat-wiggle_2.4s_ease-in-out_infinite] sm:block">
             เมี้ยว!
           </span>
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
@@ -30,7 +30,7 @@ export default async function AdminPage() {
 
           <div className="relative">
             <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.35em] text-amber-200/70">
-              <PawPrint className="h-3.5 w-3.5 text-[#f5c548]" />
+              <PawPrint className="h-3.5 w-3.5 text-amber-200" />
               Admin Control
             </p>
             <h1 className="mt-3 text-4xl font-black text-slate-100 md:text-5xl">Guild Governance</h1>

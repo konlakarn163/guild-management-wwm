@@ -133,32 +133,32 @@ function DraggableMember({
   const content = (
     <div className={`flex items-center gap-3 ${isInactive ? "opacity-45" : ""}`}>
       {displayIndex ? (
-        <span className="w-5 shrink-0 text-right text-xs font-medium tabular-nums text-slate-500">
+        <span className="w-4 shrink-0 text-right text-[11px] tabular-nums text-slate-600">
           {displayIndex}
         </span>
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-semibold text-slate-100">{member.characterName}</span>
+          <span className="truncate text-sm font-medium text-slate-100">{member.characterName}</span>
           {member.isForce ? (
-            <span className="shrink-0 rounded border border-amber-400/40 px-1 text-[9px] font-semibold leading-4 text-amber-200">
+            <span className="shrink-0 rounded border border-white/15 px-1 text-[9px] font-semibold leading-4 tracking-wider text-slate-300">
               FORCE
             </span>
           ) : null}
         </span>
-        <span
-          className={`inline-flex items-center gap-1 text-[11px] ${isInactive ? "text-rose-300 line-through" : "text-slate-500"}`}
-        >
-          <Clock className="h-3 w-3" />
-          {formatTimeRange(member.availableFrom, member.availableUntil)}
+        <span className="flex min-w-0 items-center gap-2 text-[11px]">
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-slate-400">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full opacity-80" style={{ backgroundColor: buildColor }} />
+            <span className="truncate">{member.build}</span>
+          </span>
+          <span className="text-slate-700">/</span>
+          <span
+            className={`inline-flex shrink-0 items-center gap-1 tabular-nums ${isInactive ? "text-rose-300/80 line-through" : "text-slate-500"}`}
+          >
+            <Clock className="h-3 w-3" />
+            {formatTimeRange(member.availableFrom, member.availableUntil)}
+          </span>
         </span>
-      </span>
-      <span
-        className="inline-flex max-w-[45%] shrink-0 items-center gap-1 truncate rounded-full border px-2 py-0.5 text-[11px] font-semibold"
-        style={{ color: buildColor, borderColor: `${buildColor}55`, backgroundColor: `${buildColor}14` }}
-      >
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: buildColor }} />
-        <span className="truncate">{member.build}</span>
       </span>
     </div>
   );
@@ -166,7 +166,7 @@ function DraggableMember({
   if (!canManage) {
     return (
       <div
-        className={`cursor-default rounded-lg border px-3 py-2 ${itemClassName ?? "border-slate-700/80 bg-slate-900/80"}`}
+        className={`cursor-default rounded-lg border px-3 py-2 ${itemClassName ?? "border-white/[0.08] bg-white/[0.05]"}`}
       >
         {content}
       </div>
@@ -177,13 +177,13 @@ function DraggableMember({
     <Popover>
       <PopoverTrigger asChild>
         <div
-          className={`cursor-pointer rounded-lg border px-3 py-2 transition hover:border-amber-300/40 hover:bg-slate-800/80 ${itemClassName ?? "border-slate-700/80 bg-slate-900/80"}`}
+          className={`cursor-pointer rounded-lg border px-3 py-2 transition hover:border-white/20 hover:bg-white/[0.09] ${itemClassName ?? "border-white/[0.08] bg-white/[0.05]"}`}
         >
           {content}
         </div>
       </PopoverTrigger>
       <PopoverContent className="w-56">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-amber-200">
+        <p className="mb-2 truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
           Move {member.characterName}
         </p>
         <div className="grid gap-1">
@@ -195,7 +195,7 @@ function DraggableMember({
                 event.stopPropagation();
                 onMove(member.key, zone);
               }}
-              className="rounded-md border border-slate-700/80 bg-slate-900/70 px-2 py-1.5 text-left text-xs font-semibold text-slate-200 hover:bg-slate-800/80"
+              className="rounded-xl border border-white/[0.07] bg-white/[0.04] px-3 py-2 text-left text-xs font-semibold text-slate-200 transition hover:border-white/20 hover:bg-white/[0.09] hover:text-white"
             >
               Move to {zone}
             </button>
@@ -235,24 +235,14 @@ function DropZone({
   itemClassName?: string;
   isMemberInactive?: (member: TeamMemberEntry) => boolean;
 }) {
-  const zoneStyle = accentColor
-    ? {
-        borderColor: `${accentColor}66`,
-        backgroundColor: `${accentColor}12`,
-      }
-    : undefined;
-
   return (
-    <div
-      className="rounded-xl border border-slate-700/70 bg-slate-950/60 p-4 transition"
-      style={zoneStyle}
-    >
+    <div className="rounded-xl border border-white/[0.09] bg-white/[0.035] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
             {accentColor ? (
               <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                className="h-2 w-2 shrink-0 rounded-full opacity-80"
                 style={{ backgroundColor: accentColor }}
               />
             ) : null}
@@ -262,7 +252,7 @@ function DropZone({
             <p className="mt-0.5 text-xs text-slate-400">{description}</p>
           ) : null}
         </div>
-        <span className="shrink-0 rounded-full bg-slate-800/90 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-300">
+        <span className="shrink-0 rounded-md bg-white/[0.06] px-1.5 py-0.5 text-xs font-semibold tabular-nums text-slate-300">
           {totalCount ?? members.length}
         </span>
       </div>
@@ -284,8 +274,8 @@ function DropZone({
           ))}
         </div>
       ) : (
-        <p className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-700/80 px-3 py-4 text-xs text-slate-500">
-          <SleepingCat className="h-5 w-8 shrink-0 text-amber-200/50" />
+        <p className="flex items-center gap-2 py-1 text-xs text-slate-500">
+          <SleepingCat className="h-4 w-7 shrink-0 text-slate-500" />
           ยังไม่มีสมาชิก
         </p>
       )}
@@ -296,13 +286,13 @@ function DropZone({
 function TeamBuilderSkeleton() {
   return (
     <div className="grid gap-3">
-      <div className="rounded-md border border-slate-700 bg-slate-950/70 p-4">
+      <div className="rounded-xl border border-white/[0.09] bg-white/[0.035] p-4">
         <Skeleton className="mb-3 h-4 w-28" />
         <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <Skeleton
               key={`pool-skeleton-${index}`}
-              className="h-10 w-full rounded-lg"
+              className="h-12 w-full rounded-lg"
             />
           ))}
         </div>
@@ -312,14 +302,14 @@ function TeamBuilderSkeleton() {
         {Array.from({ length: 2 }).map((_, zoneIndex) => (
           <div
             key={`team-zone-skeleton-${zoneIndex}`}
-            className="rounded-md border border-slate-700 bg-slate-950/70 p-4"
+            className="rounded-xl border border-white/[0.09] bg-white/[0.035] p-4"
           >
             <Skeleton className="mb-3 h-4 w-24" />
             <div className="grid gap-2 sm:grid-cols-2">
               {Array.from({ length: 4 }).map((__, cardIndex) => (
                 <Skeleton
                   key={`team-member-skeleton-${zoneIndex}-${cardIndex}`}
-                  className="h-10 w-full rounded-lg"
+                  className="h-12 w-full rounded-lg"
                 />
               ))}
             </div>
@@ -791,7 +781,7 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
       value: "all",
       label: "ทั้งหมด",
       count: summaryBaseRows.length,
-      activeClassName: "border-amber-300/50 bg-amber-400/15 text-amber-100",
+      activeClassName: "border-white/30 bg-white/10 text-white",
     },
     {
       value: "present",
@@ -956,7 +946,7 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
   const captureBlob = (node: HTMLElement) =>
     toBlob(node, {
       pixelRatio: 2,
-      backgroundColor: "#040a13",
+      backgroundColor: "#0c0c0d",
       filter: (element) => !(element instanceof HTMLElement && element.dataset.captureIgnore !== undefined),
     }).then((blob) => {
       if (!blob) {
@@ -1049,7 +1039,6 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
             size="sm"
             onClick={() => void onCapture()}
             disabled={isCapturing}
-            className="rounded-lg"
           >
             <Camera className="h-3.5 w-3.5" />
             {isCapturing ? "Capturing..." : "Capture"}
@@ -1061,7 +1050,6 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
               size="sm"
               onClick={() => void onCaptureAndSend()}
               disabled={isSendingCapture}
-              className="rounded-lg"
             >
               <Send className="h-3.5 w-3.5" />
               {isSendingCapture ? "Sending..." : "ส่ง Discord"}
@@ -1072,7 +1060,6 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
             variant="outline"
             size="sm"
             onClick={() => window.open("https://gvgmapwwm.vcross.gg/", "_blank")}
-            className="rounded-lg"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             Map
@@ -1086,7 +1073,7 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
             <div
               role="tablist"
               aria-label="วันวอ"
-              className="inline-flex rounded-lg border border-slate-700/70 bg-slate-900/70 p-1"
+              className="inline-flex rounded-full border border-white/10 bg-black/40 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]"
             >
               {openWindows.map((window) => {
                 const isActive = selectedDayId === window.day_id;
@@ -1098,9 +1085,9 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setSelectedDayId(window.day_id)}
-                    className={`h-8 rounded-md px-4 text-sm font-semibold transition ${
+                    className={`h-9 rounded-full px-5 text-sm font-semibold tracking-wide transition ${
                       isActive
-                        ? "bg-[#f5c548] text-slate-950"
+                        ? "chrome text-slate-950"
                         : "text-slate-400 hover:text-slate-100"
                     }`}
                   >
@@ -1116,31 +1103,37 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
           )}
 
           {!isLoadingPool && openWindows.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="rounded-full border border-rose-500/30 bg-rose-950/30 px-2.5 py-1 text-rose-100">
-                ATK <span className="font-semibold tabular-nums">{attackRegisteredCount}</span>
-              </span>
-              <span className="rounded-full border border-cyan-500/30 bg-cyan-950/30 px-2.5 py-1 text-cyan-100">
-                DEF <span className="font-semibold tabular-nums">{defenseRegisteredCount}</span>
-              </span>
-              <span className="rounded-full border border-amber-500/30 bg-amber-950/30 px-2.5 py-1 text-amber-100">
-                รวม <span className="font-semibold tabular-nums">{attackDefenseRegisteredCount}</span>
-              </span>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: "ATK", value: attackRegisteredCount, tone: "text-slate-400" },
+                { label: "DEF", value: defenseRegisteredCount, tone: "text-slate-400" },
+                { label: "Total", value: attackDefenseRegisteredCount, tone: "text-slate-400" },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="min-w-[5rem] rounded-lg border border-white/[0.07] bg-black/25 px-3 py-1.5"
+                >
+                  <p className={`text-[10px] font-medium uppercase tracking-[0.15em] ${stat.tone}`}>
+                    {stat.label}
+                  </p>
+                  <p className="mt-0.5 text-lg font-semibold leading-none tabular-nums text-white">{stat.value}</p>
+                </div>
+              ))}
             </div>
           ) : null}
         </div>
 
         <div
           data-capture-ignore
-          className="flex flex-col gap-3 rounded-xl border border-slate-700/60 bg-slate-900/40 p-3 lg:flex-row lg:items-center"
+          className="flex flex-col gap-3 rounded-xl border border-white/[0.07] bg-black/25 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] lg:flex-row lg:items-center"
         >
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="ค้นหาชื่อหรือ build..."
-              className="rounded-lg pl-9"
+              className="h-10 rounded-full pl-10"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1160,7 +1153,7 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
                   setRangeTo("");
                 }}
                 aria-label="ล้างช่วงเวลา"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-slate-400 transition hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1169,20 +1162,19 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
               type="button"
               onClick={() => setHideExpired((prev) => !prev)}
               aria-pressed={hideExpired}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition ${
                 hideExpired
-                  ? "border-amber-300/50 bg-amber-400/15 text-amber-100"
-                  : "border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200"
+                  ? "border-white/30 bg-white/10 text-white"
+                  : "border-white/10 bg-black/30 text-slate-400 hover:text-slate-200"
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
               {hideExpired ? "ซ่อนนุดที่ไม่อยู่แล้ว" : "แสดงนุดทั้งหมด"}
             </button>
-            <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-slate-700 lg:block" />
+            <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-white/10 lg:block" />
             <Button
               type="button"
               variant="outline"
-              className="rounded-lg"
               onClick={() => setIsSummaryOpen(true)}
               disabled={!selectedDayId}
             >
@@ -1192,7 +1184,6 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
             {canDrag ? (
               <Button
                 type="button"
-                className="rounded-lg"
                 onClick={() => void onAutoAssign()}
                 disabled={!selectedDayId || isAutoAssigning || isLoadingPool || state.pool.length === 0}
                 title="จัดคนใน Pool ที่เคยลงรอบล่าสุดเข้าทีมเดิม"
@@ -1227,17 +1218,16 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
 
             <div className="grid items-start gap-6 xl:grid-cols-2">
               {[
-                { key: "atk", label: "ATK", teams: attackTeams, count: attackRegisteredCount, tone: "text-rose-200", bar: "bg-rose-400" },
-                { key: "def", label: "DEF", teams: defenseTeams, count: defenseRegisteredCount, tone: "text-cyan-200", bar: "bg-cyan-400" },
+                { key: "atk", label: "ATK", teams: attackTeams, count: attackRegisteredCount },
+                { key: "def", label: "DEF", teams: defenseTeams, count: defenseRegisteredCount },
               ].map((group) => (
                 <div key={group.key} className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                    <p className={`flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] ${group.tone}`}>
-                      <span className={`h-4 w-1 rounded-full ${group.bar}`} />
-                      {group.label}
+                  <div className="flex items-end justify-between gap-2 px-1">
+                    <p className="flex items-center gap-3">
+                      <span className="font-[family-name:var(--font-display)] text-2xl leading-none tracking-wide text-white">{group.label}</span>
                     </p>
-                    <span className="text-xs text-slate-400">
-                      {group.teams.length} ทีม • {group.count} คน
+                    <span className="text-xs text-slate-500">
+                      {group.teams.length} ทีม · {group.count} คน
                     </span>
                   </div>
                   {group.teams.length > 0 ? (
@@ -1259,7 +1249,7 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
                       />
                     ))
                   ) : (
-                    <p className="rounded-xl border border-dashed border-slate-700/80 px-4 py-6 text-center text-xs text-slate-500">
+                    <p className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-xs text-slate-500">
                       ยังไม่มีทีม {group.label}
                     </p>
                   )}
@@ -1269,12 +1259,13 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
 
             {otherTeams.length > 0 ? (
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                  <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-amber-200">
-                    <span className="h-4 w-1 rounded-full bg-amber-400" />
-                    Other
+                <div className="flex items-end justify-between gap-2 px-1">
+                  <p className="flex items-center gap-3">
+                    <span className="font-[family-name:var(--font-display)] text-2xl leading-none tracking-wide text-white">Other</span>
                   </p>
-                  <span className="text-xs text-slate-400">{otherTeams.length} ทีม</span>
+                  <span className="text-xs text-slate-500">
+                    {otherTeams.length} ทีม
+                  </span>
                 </div>
                 <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {otherTeams.map((team) => (
@@ -1304,7 +1295,7 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
       {isSummaryOpen
         ? createPortal(
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
               onMouseDown={(event) => {
                 if (event.target === event.currentTarget) setIsSummaryOpen(false);
               }}
@@ -1313,32 +1304,32 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="war-time-summary-title"
-                className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-md border border-amber-300/20 bg-[#07101c] shadow-2xl"
+                className="glass-panel flex max-h-[90vh] w-full max-w-4xl flex-col rounded-[1.25rem] border border-white/10"
               >
-                <div className="border-b border-slate-700/70 p-4">
+                <div className="border-b border-white/[0.07] p-5">
                   <div className="flex items-center gap-3">
-                    <h3 id="war-time-summary-title" className="text-lg font-semibold text-white">
+                    <h3 id="war-time-summary-title" className="text-2xl leading-none text-white">
                       ตารางสรุปเวลา
                       {selectedDayId ? ` • ${formatDayTab(selectedDayId)}` : ""}
                     </h3>
-                    <span className="rounded-full border border-slate-700 bg-slate-900/70 px-2 py-0.5 text-xs font-semibold text-slate-300">
+                    <span className="rounded-full border border-white/10 bg-black/40 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-200">
                       {summaryRows.length} คน
                     </span>
                     <button
                       type="button"
                       onClick={() => setIsSummaryOpen(false)}
-                      className="ml-auto rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                      className="ml-auto rounded-full p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
                       aria-label="Close"
                     >
                       <X className="h-5 w-5" />
                     </button>
                   </div>
 
-                  <div className="mt-4 flex flex-col gap-3 rounded-xl border border-slate-700/70 bg-slate-900/40 p-2 md:flex-row md:items-center md:justify-between">
+                  <div className="mt-4 flex flex-col gap-3 rounded-xl border border-white/[0.07] bg-black/25 p-2 md:flex-row md:items-center md:justify-between">
                     <div
                       role="radiogroup"
                       aria-label="สถานะ"
-                      className="grid grid-cols-3 gap-1 rounded-lg bg-slate-950/60 p-1"
+                      className="grid grid-cols-3 gap-1 rounded-full bg-black/40 p-1"
                     >
                       {summaryStatusOptions.map((option) => (
                         <button
@@ -1347,7 +1338,7 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
                           role="radio"
                           aria-checked={summaryStatus === option.value}
                           onClick={() => setSummaryStatus(option.value)}
-                          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-md border px-3 text-sm font-semibold transition ${
+                          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition ${
                             summaryStatus === option.value
                               ? option.activeClassName
                               : "border-transparent text-slate-400 hover:text-slate-200"
@@ -1380,7 +1371,7 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
                         }}
                         disabled={!summaryRangeFrom && !summaryRangeTo}
                         aria-label="ล้างช่วงเวลา"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 text-slate-400 transition hover:bg-slate-800 hover:text-white disabled:pointer-events-none disabled:opacity-30"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-slate-400 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -1391,7 +1382,7 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
                 <div className="overflow-auto p-4">
                   <table className="w-full min-w-[640px] border-collapse text-sm">
                     <thead>
-                      <tr className="text-left text-xs uppercase tracking-[0.12em] text-slate-400">
+                      <tr className="text-left text-[10px] uppercase tracking-[0.2em] text-slate-500">
                         <th className="w-10 px-2 py-1.5">#</th>
                         <th className="px-2 py-1.5">ชื่อ</th>
                         <th className="px-2 py-1.5">เวลา</th>
@@ -1431,7 +1422,7 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
                           const bar = getTimelinePosition(member.availableFrom, member.availableUntil);
 
                           return (
-                            <tr key={member.key} className="border-t border-slate-800/80">
+                            <tr key={member.key} className="border-t border-white/[0.05] transition hover:bg-white/[0.03]">
                               <td className="px-2 py-1.5 text-slate-500">{index + 1}</td>
                               <td className="px-2 py-1.5">
                                 <div className="font-semibold text-slate-100">{member.characterName}</div>
@@ -1443,16 +1434,16 @@ export function TeamBuilder({ canDrag = false }: TeamBuilderProps) {
                                 {formatTimeRange(member.availableFrom, member.availableUntil)}
                               </td>
                               <td className="px-2 py-1.5">
-                                <div className="relative h-3 rounded-full bg-slate-800/80">
+                                <div className="relative h-2.5 rounded-full bg-white/[0.06]">
                                   {timelineTicks.map((tick) => (
                                     <span
                                       key={tick}
-                                      className="absolute top-0 h-full w-px bg-slate-700/70"
+                                      className="absolute top-0 h-full w-px bg-white/[0.08]"
                                       style={{ left: `${getTimelinePosition(tick, tick).left}%` }}
                                     />
                                   ))}
                                   <span
-                                    className={`absolute top-0 h-full rounded-full ${expired ? "bg-slate-500/60" : "bg-amber-400/80"}`}
+                                    className={`absolute top-0 h-full rounded-full ${expired ? "bg-slate-600/60" : "bg-slate-200"}`}
                                     style={{ left: `${bar.left}%`, width: `${bar.width}%` }}
                                   />
                                 </div>

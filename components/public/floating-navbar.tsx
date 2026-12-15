@@ -227,7 +227,7 @@ export function FloatingNavbar({ guildInfo, menuLinksToHome = false }: FloatingN
         }`}
     >
       <ClimbingCat className="right-[18%] md:right-[26%]" />
-      <div className="flex items-center justify-between gap-3 rounded-full border border-amber-100/12 bg-[#010308]/85 px-3 py-3 shadow-[0_16px_50px_rgba(0,0,0,0.70)] backdrop-blur-xl md:px-4">
+      <div className="flex items-center justify-between gap-3 rounded-full border border-white/10 glass-panel px-3 py-3 md:px-4">
         {menuLinksToHome ? (
           <Link href="/" className="flex min-w-0 items-center gap-3 rounded-full px-2 py-1 transition hover:bg-slate-800/80">
             <div className="relative h-10 w-10 overflow-hidden rounded-full">
@@ -341,7 +341,7 @@ export function FloatingNavbar({ guildInfo, menuLinksToHome = false }: FloatingN
               {isProfileOpen ? (
                 <div
                   role="menu"
-                  className="absolute right-0 top-[calc(100%+0.5rem)] w-56 rounded-2xl border border-slate-800 bg-[#040a13] p-2 shadow-[0_16px_38px_rgba(0,0,0,0.60)]"
+                  className="absolute right-0 top-[calc(100%+0.5rem)] w-56 rounded-2xl border border-slate-800 bg-[#0c0c0d] p-2 shadow-[0_16px_38px_rgba(0,0,0,0.60)]"
                 >
                   <div className="md:hidden">
                     <a

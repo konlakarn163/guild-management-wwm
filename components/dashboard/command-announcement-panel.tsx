@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Check, Copy, Pencil, Play, Plus, RotateCcw, Save, Settings2, Trash2, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -16,6 +16,8 @@ import { SectionCard } from "@/components/ui/section-card";
 
 const API_PATH = "/api/command-announcements";
 const ANNOUNCEMENT_DURATION_SECONDS = 1800;
+const DANGEROUS_TEXT_PATTERN = /(luzeldon|ลูเซลดอน)/i;
+const DANGEROUS_TEXT_SPLIT = /(luzeldon|ลูเซลดอน)/gi;
 const START_OPTIONS = [
   { label: "เริ่มเลย", seconds: 0 },
   { label: "30 วินาที", seconds: 30 },
@@ -101,6 +103,60 @@ function getDisplayTime(state: CommandAnnouncementState, now: number): { label: 
 
   if (state.phase === "completed") return { label: "สิ้นสุดรอบ", time: "00:00" };
   return { label: "พร้อมเริ่ม", time: "30:00" };
+}
+
+function DangerAwareTextarea({
+  value,
+  onChange,
+  ariaLabel,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  ariaLabel: string;
+}) {
+  const mirrorRef = useRef<HTMLDivElement>(null);
+  const isDangerous = DANGEROUS_TEXT_PATTERN.test(value);
+  const parts = value.split(DANGEROUS_TEXT_SPLIT);
+
+  return (
+    <div className="relative mt-1 sm:mt-0">
+      <textarea
+        aria-label={ariaLabel}
+        rows={2}
+        maxLength={2000}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onScroll={(event) => {
+          if (mirrorRef.current) mirrorRef.current.style.transform = `translateY(-${event.currentTarget.scrollTop}px)`;
+        }}
+        className="block min-h-10 w-full resize-none rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm leading-6 text-slate-100 outline-none transition [field-sizing:content] placeholder:text-slate-600 focus:border-white/35 focus:ring-2 focus:ring-white/10"
+      />
+      {isDangerous ? (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div
+            ref={mirrorRef}
+            className="whitespace-pre-wrap break-words border border-transparent px-3 py-2 text-sm leading-6 text-transparent"
+          >
+            {parts.map((part, index) => {
+              if (index % 2 === 0) return <span key={index}>{part}</span>;
+              return (
+                <mark key={index} className="relative rounded-sm bg-rose-500/25 text-transparent underline decoration-rose-400 decoration-wavy underline-offset-4">
+                  {part}
+                  <span className="absolute bottom-full left-1/2 z-10 mb-2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-rose-400/40 bg-[#1a0d10] px-2.5 py-1 text-[11px] font-semibold leading-none text-rose-200 no-underline shadow-[0_6px_16px_rgba(0,0,0,0.5)] motion-safe:animate-[cat-wiggle_2.4s_ease-in-out_infinite]">
+                    <AlertTriangle size={12} aria-hidden="true" />
+                    ข้อความอันตราย
+                    <span className="absolute left-1/2 top-full -mt-[5px] h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-b border-r border-rose-400/40 bg-[#1a0d10]" />
+                  </span>
+                </mark>
+              );
+            })}
+            {" "}
+          </div>
+        </div>
+      ) : null}
+      {isDangerous ? <span role="status" className="sr-only">ข้อความอันตราย</span> : null}
+    </div>
+  );
 }
 
 export function CommandAnnouncementPanel() {
@@ -374,14 +430,14 @@ export function CommandAnnouncementPanel() {
       title="Command announce"
       subtitle="ตั้งเวลาและข้อความที่บอทจะประกาศใน Discord ระหว่าง Guild War"
       action={
-        <div className="min-w-32 text-right">
+        <div className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 sm:block sm:w-auto sm:min-w-32 sm:border-0 sm:bg-transparent sm:p-0 sm:text-right">
           <p className="text-xs text-slate-400">{timer.label}</p>
-          <p className="font-mono text-3xl font-semibold tabular-nums text-amber-200">{timer.time}</p>
+          <p className="text-3xl font-semibold leading-tight tabular-nums text-white">{timer.time}</p>
           <p className="text-xs text-slate-400">{statusLabel}</p>
         </div>
       }
     >
-      <div className="flex flex-wrap gap-2" aria-label="เวลาเริ่มรอบ">
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap" aria-label="เวลาเริ่มรอบ">
         {START_OPTIONS.map((option) => (
           <button
             key={option.seconds}
@@ -389,9 +445,9 @@ export function CommandAnnouncementPanel() {
             aria-pressed={selectedDelay === option.seconds}
             onClick={() => setSelectedDelay(option.seconds)}
             disabled={isCountdownActive || isActing}
-            className={`min-h-9 rounded-md border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${selectedDelay === option.seconds
-              ? "border-amber-300 bg-amber-300 text-slate-950"
-              : "border-slate-700 bg-slate-900/70 text-slate-200 hover:border-amber-200/60"
+            className={`min-h-9 rounded-full border px-4 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50 ${selectedDelay === option.seconds
+              ? "chrome border-transparent"
+              : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-white/25 hover:bg-white/[0.08]"
               }`}
           >
             {option.label}
@@ -399,8 +455,8 @@ export function CommandAnnouncementPanel() {
         ))}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 border-t border-amber-100/10 pt-4">
-        <Button type="button" onClick={() => void startCountdown()} disabled={!state || isCountdownActive || isActing}>
+      <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/[0.07] pt-4 sm:flex sm:flex-wrap">
+        <Button type="button" className="col-span-2" onClick={() => void startCountdown()} disabled={!state || isCountdownActive || isActing}>
           <Play size={15} aria-hidden="true" />
           Start
         </Button>
@@ -420,14 +476,14 @@ export function CommandAnnouncementPanel() {
       </div>
 
       {isCountdownActive ? (
-        <p className="mt-3 text-sm text-amber-200/80">มีรอบประกาศทำงานอยู่ กด Reset ก่อนเริ่มรอบใหม่</p>
+        <p className="mt-3 text-sm text-slate-400">มีรอบประกาศทำงานอยู่ กด Reset ก่อนเริ่มรอบใหม่</p>
       ) : null}
 
       {error ? <p className="mt-3 text-sm text-rose-300" role="alert">{error}</p> : null}
 
       {isResetConfirmOpen ? createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !isActing) setIsResetConfirmOpen(false);
           }}
@@ -437,7 +493,7 @@ export function CommandAnnouncementPanel() {
             aria-modal="true"
             aria-labelledby="command-reset-title"
             aria-describedby="command-reset-description"
-            className="w-full max-w-md rounded-md border border-rose-300/20 bg-[#07101c] p-5 shadow-2xl"
+            className="glass-panel w-full max-w-md rounded-[1.25rem] border border-white/10 p-6"
           >
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 shrink-0 text-rose-300" size={20} aria-hidden="true" />
@@ -460,7 +516,7 @@ export function CommandAnnouncementPanel() {
               <Button
                 type="button"
                 variant="outline"
-                className="border-rose-400/50 text-rose-200 hover:bg-rose-950/60"
+                className="border-rose-400/30 text-rose-200 hover:bg-rose-500/10"
                 onClick={() => void resetCountdown()}
                 disabled={isActing}
               >
@@ -475,7 +531,7 @@ export function CommandAnnouncementPanel() {
 
       {isConfigOpen ? createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm sm:p-6"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setIsConfigOpen(false);
           }}
@@ -484,27 +540,27 @@ export function CommandAnnouncementPanel() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="command-config-title"
-            className="flex max-h-[90vh] w-full max-w-5xl flex-col rounded-md border border-amber-100/15 bg-[#07101c] shadow-2xl"
+            className="glass-panel flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[1.25rem] border border-white/10"
           >
-            <header className="flex items-center justify-between gap-4 border-b border-amber-100/10 px-4 py-3 sm:px-6">
-              <div className="flex items-baseline gap-3">
-                <h3 id="command-config-title" className="text-lg font-semibold text-white">Config msg</h3>
-                <span className="text-xs text-slate-400">{draftMessages.length} รายการ</span>
+            <header className="flex items-center justify-between gap-4 border-b border-white/[0.07] px-5 py-4 sm:px-6">
+              <div className="flex items-center gap-3">
+                <h3 id="command-config-title" className="text-2xl leading-none tracking-wide text-white">Config msg</h3>
+                <span className="rounded-md bg-white/[0.06] px-1.5 py-0.5 text-xs font-semibold tabular-nums text-slate-300">{draftMessages.length} รายการ</span>
               </div>
               <button
                 type="button"
                 aria-label="ปิดหน้าต่าง"
                 onClick={() => setIsConfigOpen(false)}
-                className="rounded p-2 text-slate-300 hover:bg-white/10 hover:text-white"
+                className="rounded-full p-2 text-slate-400 transition hover:bg-white/10 hover:text-white"
               >
                 <X size={18} aria-hidden="true" />
               </button>
             </header>
 
-            <div className="overflow-y-auto px-4 py-4 sm:px-6">
-              <div className="grid gap-4 rounded-md border border-slate-800 bg-slate-950/40 p-4 md:grid-cols-2">
+            <div className="overflow-y-auto px-5 py-5 sm:px-6">
+              <div className="grid gap-5 rounded-xl border border-white/[0.07] bg-white/[0.03] p-4 md:grid-cols-2">
                 <div>
-                  <label htmlFor="minutes-to-seconds" className="mb-2 block text-xs font-medium text-slate-300">
+                  <label htmlFor="minutes-to-seconds" className="mb-2 block text-xs font-medium text-slate-400">
                     แปลงนาที.วินาทีเป็นวินาที
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
@@ -518,9 +574,9 @@ export function CommandAnnouncementPanel() {
                         setConversionMessage(null);
                       }}
                       placeholder="เช่น 5.30"
-                      className="h-10 w-24 rounded border border-slate-700 bg-slate-950 px-3 text-slate-100 outline-none focus:border-amber-300"
+                      className="h-10 w-24 rounded-lg border border-white/10 bg-black/40 text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-white/35 focus:ring-2 focus:ring-white/10 px-3"
                     />
-                    <output className="min-w-20 font-mono text-amber-200" aria-live="polite">
+                    <output className="min-w-20 text-sm font-semibold tabular-nums text-slate-200" aria-live="polite">
                       {canUseConvertedSeconds ? `${convertedSeconds} วินาที` : "-- วินาที"}
                     </output>
                     <button
@@ -529,7 +585,7 @@ export function CommandAnnouncementPanel() {
                       aria-label="คัดลอกวินาที"
                       onClick={() => void copyConvertedSeconds()}
                       disabled={!canUseConvertedSeconds}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded border border-slate-700 text-slate-200 hover:border-amber-300 disabled:opacity-40"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition border border-white/10 hover:bg-white/10 hover:text-white disabled:opacity-40"
                     >
                       <Copy size={15} aria-hidden="true" />
                     </button>
@@ -537,17 +593,17 @@ export function CommandAnnouncementPanel() {
                       type="button"
                       onClick={() => canUseConvertedSeconds && addMessage(convertedSeconds)}
                       disabled={!canUseConvertedSeconds}
-                      className="inline-flex h-9 items-center gap-1 rounded bg-amber-300 px-3 text-sm font-semibold text-slate-950 disabled:opacity-40"
+                      className="chrome inline-flex h-9 items-center gap-1 rounded-full px-4 text-sm font-semibold disabled:opacity-40"
                     >
                       <Plus size={15} aria-hidden="true" />
                       เพิ่มเวลา
                     </button>
                   </div>
-                  <p className="mt-1 text-xs text-slate-400">รูปแบบ นาที.วินาที เช่น 5.30 = 5 นาที 30 วินาที</p>
+                  <p className="mt-2 text-xs text-slate-500">รูปแบบ นาที.วินาที เช่น 5.30 = 5 นาที 30 วินาที</p>
                   {conversionMessage ? <p className="mt-1 text-xs text-slate-400" aria-live="polite">{conversionMessage}</p> : null}
                 </div>
                 <div>
-                  <label htmlFor="new-message-seconds" className="mb-2 block text-xs font-medium text-slate-300">
+                  <label htmlFor="new-message-seconds" className="mb-2 block text-xs font-medium text-slate-400">
                     เพิ่มเวลาเป็นวินาที
                   </label>
                   <div className="flex gap-2">
@@ -563,7 +619,7 @@ export function CommandAnnouncementPanel() {
                         if (event.key === "Enter") addNewTime();
                       }}
                       placeholder="เช่น 60"
-                      className="h-10 min-w-0 flex-1 rounded border border-slate-700 bg-slate-950 px-3 text-slate-100 outline-none focus:border-amber-300"
+                      className="h-10 min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-white/35 focus:ring-2 focus:ring-white/10 px-3"
                     />
                     <Button type="button" variant="outline" onClick={addNewTime}>
                       <Plus size={15} aria-hidden="true" />
@@ -573,20 +629,20 @@ export function CommandAnnouncementPanel() {
                 </div>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-5">
                 {draftMessages.length > 0 ? (
-                  <div className="hidden grid-cols-[13rem_minmax(0,1fr)_2.25rem] gap-3 px-1 pb-2 text-xs font-medium text-slate-400 sm:grid">
+                  <div className="hidden grid-cols-[13rem_minmax(0,1fr)_2.25rem] gap-3 px-1 pb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-500 sm:grid">
                     <span>เวลาเหลือ</span>
                     <span>ข้อความประกาศ</span>
                     <span className="sr-only">ลบ</span>
                   </div>
                 ) : null}
                 {draftMessages.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-slate-400">ยังไม่มีเวลาแจ้งเตือน</p>
+                  <p className="rounded-xl border border-dashed border-white/10 py-8 text-center text-sm text-slate-500">ยังไม่มีเวลาแจ้งเตือน</p>
                 ) : draftMessages.map((draft) => (
                   <div
                     key={draft.id}
-                    className="grid grid-cols-[minmax(0,1fr)_2.25rem] items-start gap-x-3 gap-y-2 border-t border-slate-800/90 px-1 py-3 sm:grid-cols-[13rem_minmax(0,1fr)_2.25rem]"
+                    className="grid grid-cols-[minmax(0,1fr)_2.25rem] items-start gap-x-3 gap-y-2 border-t border-white/[0.06] px-1 py-3 sm:grid-cols-[13rem_minmax(0,1fr)_2.25rem]"
                   >
                     <div className="min-w-0">
                       <div className="flex w-full flex-col">
@@ -606,14 +662,14 @@ export function CommandAnnouncementPanel() {
                                   if (event.key === "Enter") saveEditedTime();
                                   if (event.key === "Escape") setEditingTime(null);
                                 }}
-                                className="h-10 min-w-0 flex-1 rounded border border-slate-700 bg-slate-950 px-3 font-mono text-amber-200 outline-none focus:border-amber-300"
+                                className="h-10 min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-white/35 focus:ring-2 focus:ring-white/10 px-3 tabular-nums"
                               />
                               <button
                                 type="button"
                                 title="บันทึกเวลา"
                                 aria-label="บันทึกเวลา"
                                 onClick={saveEditedTime}
-                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-emerald-500/40 text-emerald-300 hover:bg-emerald-950/40"
+                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-emerald-300 transition hover:bg-emerald-500/10"
                               >
                                 <Check size={15} aria-hidden="true" />
                               </button>
@@ -622,7 +678,7 @@ export function CommandAnnouncementPanel() {
                                 title="ยกเลิกแก้ไขเวลา"
                                 aria-label="ยกเลิกแก้ไขเวลา"
                                 onClick={() => setEditingTime(null)}
-                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-slate-700 text-slate-300 hover:bg-white/5"
+                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-white/10 hover:text-white"
                               >
                                 <X size={15} aria-hidden="true" />
                               </button>
@@ -632,14 +688,14 @@ export function CommandAnnouncementPanel() {
                             </span>
                           </>
                         ) : (
-                          <div className="mt-1 flex min-h-10 items-center sm:mt-0 justify-between gap-2 rounded border border-slate-700 bg-slate-950 px-3">
-                            <span className="text-sm text-amber-200">{formatDurationLabel(draft.seconds)}</span>
+                          <div className="mt-1 flex min-h-10 items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] pl-3 pr-1 sm:mt-0">
+                            <span className="text-sm font-medium tabular-nums text-slate-100">{formatDurationLabel(draft.seconds)}</span>
                             <button
                               type="button"
                               title="แก้ไขเวลา"
                               aria-label={`แก้ไขเวลา ${draft.seconds} วินาที`}
                               onClick={() => setEditingTime({ id: draft.id, seconds: draft.seconds })}
-                              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-300 hover:bg-white/10 hover:text-amber-200"
+                              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-white/10 hover:text-white"
                             >
                               <Pencil size={14} aria-hidden="true" />
                             </button>
@@ -649,15 +705,12 @@ export function CommandAnnouncementPanel() {
                     </div>
                     <label className="col-span-2 row-start-2 flex min-w-0 flex-col text-xs text-slate-400 sm:col-span-1 sm:col-start-2 sm:row-start-1">
                       <span className="text-xs text-slate-400 sm:sr-only">ข้อความประกาศ</span>
-                      <textarea
-                        aria-label={`ข้อความเมื่อเหลือ ${draft.seconds} วินาที`}
-                        rows={2}
-                        maxLength={2000}
+                      <DangerAwareTextarea
+                        ariaLabel={`ข้อความเมื่อเหลือ ${draft.seconds} วินาที`}
                         value={draft.msg}
-                        onChange={(event) => setDraftMessages((current) => current.map((item) => (
-                          item.id === draft.id ? { ...item, msg: event.target.value } : item
+                        onChange={(msg) => setDraftMessages((current) => current.map((item) => (
+                          item.id === draft.id ? { ...item, msg } : item
                         )))}
-                        className="mt-1 min-h-10 w-full resize-y rounded border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-300 focus:ring-1 focus:ring-amber-300 sm:mt-0"
                       />
                     </label>
                     <div className="col-start-2 row-start-1 flex justify-end pt-5 sm:col-start-3 sm:pt-0.5">
@@ -669,7 +722,7 @@ export function CommandAnnouncementPanel() {
                           setDraftMessages((current) => current.filter((item) => item.id !== draft.id));
                           if (editingTime?.id === draft.id) setEditingTime(null);
                         }}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded border border-rose-500/30 text-rose-300 hover:bg-rose-950/40"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-300"
                       >
                         <Trash2 size={15} aria-hidden="true" />
                       </button>
@@ -679,7 +732,7 @@ export function CommandAnnouncementPanel() {
               </div>
             </div>
 
-            <footer className="flex justify-end gap-2 border-t border-amber-100/10 px-4 py-3 sm:px-6">
+            <footer className="flex justify-end gap-2 border-t border-white/[0.07] px-5 py-4 sm:px-6">
               <Button type="button" variant="outline" onClick={() => setIsConfigOpen(false)} disabled={isSaving}>
                 ยกเลิก
               </Button>

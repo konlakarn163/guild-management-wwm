@@ -597,7 +597,7 @@ export function WarRegistrationManager() {
 
       {isDetailsOpen && selectedWindowDetails && groupedDetails ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-6xl overflow-hidden rounded-2xl border border-slate-700 bg-[#020817] shadow-[0_30px_80px_rgba(0,0,0,0.65)]">
+          <div className="max-h-[90vh] w-full max-w-6xl overflow-hidden rounded-2xl border border-slate-700 bg-[#141415] shadow-[0_30px_80px_rgba(0,0,0,0.65)]">
             <div className="flex items-start justify-between gap-4 border-b border-slate-800 px-6 py-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-200/70">Existing Window</p>

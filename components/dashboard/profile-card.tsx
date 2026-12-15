@@ -154,36 +154,46 @@ export function ProfileCard() {
       subtitle="Character Name / Build จะถูกใช้ในการจัดทีม Guild War และต้องอัปเดตให้ตรงกับในเกม"
     >
       {!showForm ? (
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/50 px-3 py-2 text-sm text-slate-300">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-amber-300/25 bg-amber-300/10">
-              <CatFace mood={profileStatus === "ACTIVE" ? "success" : "warning"} className="h-6 w-6" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span className="truncate font-semibold text-slate-100">{characterName || "-"}</span>
-                {build ? (
-                  <span
-                    className="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] font-semibold"
-                    style={{
-                      borderColor: `${selectedBuildOption?.color ?? "#94a3b8"}66`,
-                      color: selectedBuildOption?.color ?? "#94a3b8",
-                      backgroundColor: `${selectedBuildOption?.color ?? "#94a3b8"}1A`,
-                    }}
-                  >
-                    <span
-                      className="inline-block h-1.5 w-1.5 rounded-full"
-                      style={{ backgroundColor: selectedBuildOption?.color ?? "#94a3b8" }}
-                    />
-                    {build}
-                  </span>
-                ) : (
-                  <span className="text-xs text-slate-500">ยังไม่ได้เลือก Build</span>
-                )}
-              </p>
-              <p className="text-xs text-slate-400">Status: {statusText}</p>
+        <div className="space-y-3">
+          <div className="relative overflow-hidden rounded-xl border border-white/10 bg-black/35 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <div className="flex items-center gap-4">
+              <span className="chrome relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full p-[3px]">
+                <span className="flex h-full w-full items-center justify-center rounded-full bg-[#0c0c0d]">
+                  <CatFace mood={profileStatus === "ACTIVE" ? "success" : "warning"} className="h-9 w-9" />
+                </span>
+                <span
+                  className={`absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#0c0c0d] ${
+                    profileStatus === "ACTIVE" ? "bg-emerald-400" : "bg-slate-400"
+                  }`}
+                />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs text-slate-500">Character</p>
+                <p className="mt-1 truncate font-[family-name:var(--font-display)] text-3xl leading-none tracking-wide text-white">
+                  {characterName || "-"}
+                </p>
+              </div>
             </div>
-            <Button type="button" variant="outline" size="sm" className="rounded-lg" onClick={() => setIsEditMode(true)}>
+
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Build</p>
+                {build ? (
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-100">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: selectedBuildOption?.color ?? "#94a3b8" }} />
+                    {build}
+                  </p>
+                ) : (
+                  <p className="mt-1 text-sm text-slate-500">ยังไม่ได้เลือก</p>
+                )}
+              </div>
+              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Status</p>
+                <p className="mt-1 text-sm font-semibold text-slate-100">{statusText}</p>
+              </div>
+            </div>
+
+            <Button type="button" variant="outline" size="sm" className="mt-4 w-full" onClick={() => setIsEditMode(true)}>
               แก้ไข Profile
             </Button>
           </div>

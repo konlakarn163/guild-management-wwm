@@ -192,7 +192,7 @@ export function HomeContent({ guildInfo }: HomeContentProps) {
                   decoding="async"
                 />
 
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(1,3,10,0.22),rgba(1,3,10,0.88)_52%,rgba(1,3,10,0.98)_100%)]" />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,6,0.22),rgba(5,5,6,0.88)_52%,rgba(5,5,6,0.98)_100%)]" />
 
                 {activity.titleEn === "Guild War" && user ? (
                   <div className="absolute left-5 top-5 z-10">
@@ -212,7 +212,7 @@ export function HomeContent({ guildInfo }: HomeContentProps) {
                   <h3 className="text-[2rem] font-semibold leading-none text-slate-50 md:text-[2.2rem]">
                     {language === "th" ? activity.titleTh : activity.titleEn}
                   </h3>
-                  <p className="mt-1 text-xl italic leading-none text-[#f5c548]">
+                  <p className="mt-1 text-xl italic leading-none text-amber-200">
                     {language === "th" ? activity.dayTh : activity.dayEn}
                   </p>
                   <div className="mt-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-slate-300/80">
