@@ -12,6 +12,7 @@ import { publicRouter } from "./routes/public.route.js";
 import { teamsRouter } from "./routes/teams.route.js";
 import { usersRouter } from "./routes/users.route.js";
 import { commandAnnouncementRouter } from "./routes/command-announcement.route.js";
+import { discordInteractionRouter } from "./routes/discord-interaction.route.js";
 
 export const app = express();
 
@@ -70,6 +71,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/api/public", publicRouter);
+app.use("/api/discord", discordInteractionRouter);
 app.use("/api", requireAuth);
 app.use("/api/profile", profileRouter);
 app.use("/api/users", usersRouter);

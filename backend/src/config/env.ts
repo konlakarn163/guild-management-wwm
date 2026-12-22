@@ -17,6 +17,7 @@ const envSchema = z.object({
   SUPABASE_JWT_SECRET: z.string().min(1),
   DISCORD_WEBHOOK_URL: z.string().url().optional(),
   DISCORD_WORKER_URL: z.string().url().optional(),
+  DISCORD_WORKER_SECRET: z.string().min(16).optional(),
   DISCORD_NOTIFY_ROLE_ID: z.string().min(1).optional(),
   DISCORD_BOT_TOKEN: z.string().min(1).optional(),
   DISCORD_COMMANDS_REPORT_WEBHOOK_URL: z.string().url().optional(),

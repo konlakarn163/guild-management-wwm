@@ -141,6 +141,17 @@ export const guildWarController = {
     res.json(window);
   }),
 
+  reannounceWindow: asyncHandler(async (req: Request, res: Response) => {
+    assertAdmin(req);
+    const { id } = windowIdSchema.parse(req.params);
+    const window = await guildWarService.getRegistrationWindow(id);
+    if (!window.is_open) {
+      throw new HttpError(400, "Only open windows can be announced");
+    }
+    await discordNotifierService.announceGuildWarWindow(window.day_id);
+    res.status(204).send();
+  }),
+
   closeWindow: asyncHandler(async (req: Request, res: Response) => {
     assertAdmin(req);
     const { id } = windowIdSchema.parse(req.params);
