@@ -536,6 +536,24 @@ export const guildWarService = {
     };
   },
 
+  async getRegistrationWindow(windowId: string) {
+    const { data, error } = await supabaseAdmin
+      .from("guild_war_registration_windows")
+      .select("id, day_id, week_id, is_open, created_at, updated_at")
+      .eq("id", windowId)
+      .maybeSingle();
+
+    if (error) {
+      throw new HttpError(500, error.message);
+    }
+
+    if (!data) {
+      throw new HttpError(404, "Registration window not found");
+    }
+
+    return data as RegistrationWindow;
+  },
+
   async getRegistrationWindowDetails(windowId: string) {
     const { data: window, error: windowError } = await supabaseAdmin
       .from("guild_war_registration_windows")
@@ -868,6 +886,20 @@ export const guildWarService = {
     await clearTeamMembershipByDay(openWindow.day_id, userId);
 
     return upsertRegistration(userId, openWindow.day_id, openWindow.week_id, availability);
+  },
+
+  async findUserByDiscordId(discordId: string) {
+    const { data, error } = await supabaseAdmin
+      .from("users")
+      .select("id, status")
+      .eq("discord_id", discordId)
+      .maybeSingle();
+
+    if (error) {
+      throw new HttpError(500, error.message);
+    }
+
+    return (data as { id: string; status: string } | null) ?? null;
   },
 
   async autoRegisterOnWindowOpen(dayId: string, weekId: string) {

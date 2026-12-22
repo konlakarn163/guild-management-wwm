@@ -10,6 +10,7 @@ guildWarRouter.get("/windows/:id/details", guildWarController.getWindowDetails);
 guildWarRouter.post("/windows", guildWarController.createWindow);
 guildWarRouter.post("/windows/:id/open", guildWarController.openWindow);
 guildWarRouter.post("/windows/:id/close", guildWarController.closeWindow);
+guildWarRouter.post("/windows/:id/announce", guildWarController.reannounceWindow);
 guildWarRouter.delete("/windows/:id", guildWarController.deleteWindow);
 guildWarRouter.post("/notices/send", guildWarController.sendCustomNotice);
 guildWarRouter.post("/notices/send-image", guildWarController.sendNoticeImage);

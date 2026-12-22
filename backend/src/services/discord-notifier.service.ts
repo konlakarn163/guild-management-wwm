@@ -119,6 +119,55 @@ async function postDiscordMessage(
   }
 }
 
+async function postBotNoticeWithButtons(
+  content: string,
+  dayId: string,
+): Promise<void> {
+  const mentionRoleId = env.DISCORD_NOTIFY_ROLE_ID;
+  const response = await fetch(env.DISCORD_WORKER_URL!, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-worker-secret": env.DISCORD_WORKER_SECRET!,
+    },
+    body: JSON.stringify({
+      type: "bot_notice",
+      content,
+      flags: 4,
+      allowed_mentions: mentionRoleId
+        ? { parse: [], roles: [mentionRoleId] }
+        : { parse: [] },
+      components: [
+        {
+          type: 1,
+          components: [
+            {
+              type: 2,
+              style: 3,
+              label: "ลงทะเบียนกิลด์วอร์",
+              emoji: { name: "⚔️" },
+              custom_id: `gw:register:${dayId}`,
+            },
+            {
+              type: 2,
+              style: 2,
+              label: "ลงเป็นตัวสำรอง",
+              emoji: { name: "🪑" },
+              custom_id: `gw:reserve:${dayId}`,
+            },
+          ],
+        },
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Worker bot_notice failed (${response.status}): ${await response.text()}`,
+    );
+  }
+}
+
 const CAPTURE_BUCKET = "discord-captures";
 
 async function postDiscordImage(
@@ -158,21 +207,39 @@ async function postDiscordImage(
   );
 }
 
+async function announceGuildWarWindow(dayId: string): Promise<void> {
+  const mentionPrefix = env.DISCORD_NOTIFY_ROLE_ID
+    ? `<@&${env.DISCORD_NOTIFY_ROLE_ID}> `
+    : "@Meaw Meaw :cat: ";
+
+  const content = [
+    `${mentionPrefix}Guild War registration is now 🟢 OPEN (เปิดลงทะเบียนกิลด์วอร์) ${dayId} was opened now!!`,
+    `ไปลงทะเบียนกันเถอะ!! Meow~ <https://meawmeaw-wwm.konlakarn.space/>`,
+  ].join("\n");
+
+  if (env.DISCORD_WORKER_URL && env.DISCORD_WORKER_SECRET) {
+    try {
+      await postBotNoticeWithButtons(content, dayId);
+      return;
+    } catch (error) {
+      console.warn(
+        "[DiscordNotifier] bot notice with buttons failed, falling back to webhook:",
+        error,
+      );
+    }
+  }
+
+  await postDiscordMessage(content, "notice");
+}
+
 export const discordNotifierService = {
+  announceGuildWarWindow,
+
   async notifyGuildWarWindowOpened(
     payload: GuildWarWindowOpenedPayload,
   ): Promise<void> {
-    const mentionPrefix = env.DISCORD_NOTIFY_ROLE_ID
-      ? `<@&${env.DISCORD_NOTIFY_ROLE_ID}> `
-      : "@Meaw Meaw :cat: ";
-
-    const content = [
-      `${mentionPrefix}Guild War registration is now 🟢 OPEN (เปิดลงทะเบียนกิลด์วอร์) ${payload.dayId} was opened now!!`,
-      `ไปลงทะเบียนกันเถอะ!! Meow~ <https://meawmeaw-wwm.konlakarn.space/>`,
-    ].join("\n");
-
     try {
-      await postDiscordMessage(content, "notice");
+      await announceGuildWarWindow(payload.dayId);
     } catch (error) {
       console.warn(
         "[DiscordNotifier] notifyGuildWarWindowOpened failed silently:",

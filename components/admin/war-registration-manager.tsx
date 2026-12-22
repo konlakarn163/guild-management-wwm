@@ -278,6 +278,29 @@ export function WarRegistrationManager() {
     }
   };
 
+  const handleAnnounce = async (id: string, dayId: string) => {
+    const confirmed = await confirm({
+      title: "Announce again",
+      confirmLabel: "Announce",
+      message: `Send the Guild War registration announcement for ${dayId} to Discord again? This will mention the role again.`,
+    });
+    if (!confirmed) {
+      return;
+    }
+
+    setActionLoading(`${id}_announce`);
+    try {
+      const token = await getAccessToken();
+      if (!token) return;
+      await apiFetch(`/api/guild-war/windows/${id}/announce`, { method: "POST", token });
+      toast.success(`Announcement sent for ${dayId}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to send announcement");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const handleViewRegistrants = async (id: string) => {
     setDetailsLoadingId(id);
     try {
@@ -526,6 +549,7 @@ export function WarRegistrationManager() {
                   const isLoadingOpen = actionLoading === `${win.id}_open`;
                   const isLoadingClose = actionLoading === `${win.id}_close`;
                   const isLoadingDelete = actionLoading === `${win.id}_delete`;
+                  const isLoadingAnnounce = actionLoading === `${win.id}_announce`;
                   const isLoadingDetails = detailsLoadingId === win.id;
 
                   return (
@@ -556,6 +580,17 @@ export function WarRegistrationManager() {
                         >
                           {isLoadingDetails ? "Loading…" : "View Registrants"}
                         </Button>
+                        {isOpen && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="h-8 rounded-lg border-sky-500/40 px-3 text-xs text-sky-300 hover:bg-sky-500/10"
+                            onClick={() => void handleAnnounce(win.id, win.day_id)}
+                            disabled={isLoadingAnnounce}
+                          >
+                            {isLoadingAnnounce ? "Announcing…" : "Announce Again"}
+                          </Button>
+                        )}
                         {isOpen ? (
                           <Button
                             type="button"
